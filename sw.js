@@ -1,6 +1,6 @@
 // Service worker: la app abre aunque no haya señal en el gym.
 // Subí VERSION cuando cambies algo grande; igual index.html siempre se pide primero a la red.
-const VERSION = 'gym-v2';
+const VERSION = 'gym-v3';
 const SHELL = [
   './',
   './manifest.webmanifest',

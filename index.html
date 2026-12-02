@@ -576,7 +576,10 @@ function normRec(r){
   if(r.ejercicio==='Lat pull down'){r.ejercicio='Lat pull down - narrow grip';r.musculo='espalda';}
   if(r.ejercicio==='Remo máquina'){r.ejercicio='Remo máquina - neutral grip';r.musculo='espalda';}
   if(r.ejercicio==='Tríceps en polea'){r.ejercicio='Australian pull ups';r.musculo='espalda';}
-  if(!r.ts){const f=normFecha(r.fecha);r.ts=f?Date.parse(f+'T12:00:00'):0;}
+  // el doGet de Sheets a veces manda ts como texto (fecha__ejercicio__sesion): lo pasamos a número
+  const tsn=Number(r.ts);
+  if(r.ts&&Number.isFinite(tsn)&&tsn>0) r.ts=tsn;
+  else {const f=normFecha(r.fecha);r.ts=f?Date.parse(f+'T12:00:00'):1;}
   return r;
 }
 // ts sirve de id para editar/borrar: tiene que ser único
@@ -906,7 +909,8 @@ function abrirConfig(){
 }
 function guardarConfig(){
   const v=document.getElementById('inp-surl').value.trim();
-  if(v && !/^https:\/\/script\.google(usercontent)?\.com\//.test(v)){ toast('⚠️ esa URL no parece de Apps Script'); return; }
+  if(v && /\/library\//.test(v)){ toast('⚠️ esa es la URL de biblioteca, usá la de app web (termina en /exec)'); return; }
+  if(v && !/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec/.test(v)){ toast('⚠️ la URL tiene que terminar en /exec'); return; }
   setSURL(v);
   cerrarModal('modal-config');
   toast(v?'✓ URL guardada':'sync desactivado');
